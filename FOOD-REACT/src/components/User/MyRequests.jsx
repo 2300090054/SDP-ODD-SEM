@@ -1,28 +1,16 @@
-// src/components/User/MyRequests.jsx
-import React, { useEffect, useState } from "react";
-
-/**
- * MyRequests
- * - Fetches requests in this order:
- *   1) if localStorage.userPhone exists -> GET /food-requests/my?phone=...
- *   2) else if localStorage.userId exists -> GET /food-requests/user/{userId}
- *   3) else -> GET /food-requests  (fallback; useful in dev/testing)
- *
- * - Renders requests as cards (no raw JSON UI).
- * - Handles missing fields gracefully.
- */
+import React, { useEffect, useState } from 'react';
 
 const MyRequests = () => {
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [source, setSource] = useState(""); // shows which endpoint was used
+  const [source, setSource] = useState('');
 
-  const phone = (localStorage.getItem("userPhone") || "").trim();
-  const userIdRaw = (localStorage.getItem("userId") || "").trim();
+  const phone = (localStorage.getItem('userPhone') || '').trim();
+  const userIdRaw = (localStorage.getItem('userId') || '').trim();
   const userId = userIdRaw ? Number(userIdRaw) : null;
 
-  const backendBase = import.meta.env.VITE_BACKEND_URL || "http://localhost:8080/api";
+  const backendBase = import.meta.env.VITE_BACKEND_URL || 'http://localhost:8080/api';
 
   const loadRequests = async () => {
     setLoading(true);
@@ -30,7 +18,6 @@ const MyRequests = () => {
     setRequests([]);
 
     try {
-      // 1) by phone (preferred if available)
       if (phone) {
         setSource(`phone:${phone}`);
         const res = await fetch(`${backendBase}/food-requests/my?phone=${encodeURIComponent(phone)}`);
@@ -40,8 +27,6 @@ const MyRequests = () => {
         setLoading(false);
         return;
       }
-
-      // 2) by user id
       if (userId) {
         setSource(`userId:${userId}`);
         const res = await fetch(`${backendBase}/food-requests/user/${userId}`);
@@ -51,17 +36,15 @@ const MyRequests = () => {
         setLoading(false);
         return;
       }
-
-      // 3) fallback: fetch all (developer/testing mode)
-      setSource("all");
+      setSource('all');
       const res = await fetch(`${backendBase}/food-requests`);
       if (!res.ok) throw new Error(`Status ${res.status}`);
       const data = await res.json();
       setRequests(Array.isArray(data) ? data : []);
       setLoading(false);
     } catch (err) {
-      console.error("Load requests error:", err);
-      setError("Failed to load requests. Check backend or network.");
+      console.error('Load requests error:', err);
+      setError('Failed to load requests. Check backend or network.');
       setRequests([]);
       setLoading(false);
     }
@@ -69,90 +52,268 @@ const MyRequests = () => {
 
   useEffect(() => {
     loadRequests();
-    const interval = setInterval(loadRequests, 10000); // refresh every 10s
+    const interval = setInterval(loadRequests, 10000);
     return () => clearInterval(interval);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const formatDate = (d) => {
-    if (!d) return "—";
-    try { return new Date(d).toLocaleDateString("en-IN"); }
-    catch { return d; }
+    if (!d) return '—';
+    try {
+      return new Date(d).toLocaleDateString('en-IN');
+    } catch {
+      return d;
+    }
   };
 
-  const badgeClass = (status = "") => {
-    const s = (status || "").toUpperCase();
-    if (s === "COMPLETED") return "bg-dark";
-    if (s === "REJECTED") return "bg-danger";
-    if (s === "PENDING") return "bg-warning";
-    return "bg-secondary";
+  const badgeStyle = (status = '') => {
+    const s = (status || '').toUpperCase();
+    let backgroundColor = '#abcee6'; // default pastel blue
+    let color = '#222';
+    if (s === 'COMPLETED') {
+      backgroundColor = '#34699a'; // dark blue
+      color = '#fff';
+    } else if (s === 'REJECTED') {
+      backgroundColor = '#dc4c46'; // red
+      color = '#fff';
+    } else if (s === 'PENDING') {
+      backgroundColor = '#9fc5e8'; // lighter blue
+    } else {
+      backgroundColor = '#cbdde9'; // neutral blue-gray
+    }
+    return {
+      backgroundColor,
+      color,
+      padding: '6px 16px',
+      borderRadius: '20px',
+      textTransform: 'uppercase',
+      fontWeight: '700',
+      fontSize: '0.9rem',
+      display: 'inline-block',
+    };
   };
+
+  const styles = {
+    container: {
+      maxWidth: '960px',
+      margin: '40px auto',
+      padding: '0 20px 40px',
+      fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
+      color: '#2e2e2e',
+    },
+    headerRow: {
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: '28px',
+      flexWrap: 'wrap',
+    },
+    header: {
+      fontSize: '2.4rem',
+      fontWeight: '700',
+      color: '#34699a',
+      margin: '0 0 10px 0',
+    },
+    sourceInfo: {
+      fontSize: '0.9rem',
+      color: '#7a9bc9',
+      marginRight: '12px',
+      whiteSpace: 'nowrap',
+    },
+    button: {
+      padding: '8px 18px',
+      fontSize: '1rem',
+      borderRadius: '8px',
+      border: '2px solid #34699a',
+      backgroundColor: 'transparent',
+      color: '#34699a',
+      cursor: 'pointer',
+      fontWeight: '600',
+      transition: 'background-color 0.3s, color 0.3s',
+    },
+    buttonHover: {
+      backgroundColor: '#34699a',
+      color: '#fff',
+    },
+    loadingWrapper: {
+      textAlign: 'center',
+      padding: '80px 0',
+      color: '#7a9bc9',
+      fontSize: '1.2rem',
+    },
+    noRequestsWrapper: {
+      textAlign: 'center',
+      padding: '60px 0',
+      color: '#999',
+    },
+    noRequestsButton: {
+      marginTop: '20px',
+      padding: '10px 26px',
+      borderRadius: '10px',
+      border: 'none',
+      backgroundColor: '#9fc5e8',
+      color: '#222',
+      cursor: 'pointer',
+      fontWeight: '600',
+      fontSize: '1rem',
+      textDecoration: 'none',
+      display: 'inline-block',
+      transition: 'background-color 0.3s',
+    },
+    noRequestsBtnHover: {
+      backgroundColor: '#34699a',
+      color: '#fff',
+    },
+    errorBox: {
+      backgroundColor: '#f8d7da',
+      color: '#721c24',
+      borderRadius: '14px',
+      padding: '16px 22px',
+      marginBottom: '20px',
+      fontWeight: '600',
+      textAlign: 'center',
+    },
+    requestsGrid: {
+      display: 'grid',
+      gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+      gap: '20px',
+    },
+    card: {
+      backgroundColor: 'white',
+      boxShadow: '0 6px 18px rgba(52, 105, 154, 0.12)',
+      borderRadius: '14px',
+      overflow: 'hidden',
+      display: 'flex',
+      flexDirection: 'column',
+      height: '100%',
+      color: '#3e3e3e',
+      fontSize: '0.95rem',
+    },
+    cardImage: {
+      height: '200px',
+      width: '100%',
+      objectFit: 'cover',
+    },
+    cardBody: {
+      padding: '24px 20px',
+      display: 'flex',
+      flexDirection: 'column',
+      flexGrow: 1,
+    },
+    cardTitle: {
+      marginBottom: '12px',
+      fontSize: '1.25rem',
+      fontWeight: '700',
+      color: '#34699a',
+    },
+    smallText: {
+      fontSize: '0.85rem',
+      color: '#7a9bc9',
+      marginBottom: '4px',
+    },
+    textLine: {
+      marginBottom: '6px',
+      color: '#555',
+    },
+    dateText: {
+      marginBottom: '10px',
+      fontSize: '0.8rem',
+      color: '#999',
+    },
+    badgeWrapper: {
+      marginTop: 'auto',
+      display: 'flex',
+      justifyContent: 'flex-start',
+    },
+  };
+
+  const [hoverRefresh, setHoverRefresh] = useState(false);
+  const [hoverNoReqBtn, setHoverNoReqBtn] = useState(false);
 
   return (
-    <div className="container my-5">
-      <div className="d-flex justify-content-between align-items-center mb-4">
-        <h2 className="text-primary fw-bold">My Food Requests</h2>
-
-        <div className="d-flex align-items-center gap-2">
-          <small className="text-muted me-2">source: <strong>{source || "loading..."}</strong></small>
-          <button className="btn btn-outline-primary btn-sm" onClick={loadRequests}>Refresh</button>
+    <div style={styles.container}>
+      <div style={styles.headerRow}>
+        <h2 style={styles.header}>My Food Requests</h2>
+        <div style={{ display: 'flex', alignItems: 'center' }}>
+          <small style={styles.sourceInfo}>
+            source: <strong>{source || 'loading...'}</strong>
+          </small>
+          <button
+            onClick={loadRequests}
+            style={{
+              ...styles.button,
+              ...(hoverRefresh ? styles.buttonHover : {}),
+            }}
+            onMouseEnter={() => setHoverRefresh(true)}
+            onMouseLeave={() => setHoverRefresh(false)}
+          >
+            Refresh
+          </button>
         </div>
       </div>
 
       {loading && (
-        <div className="text-center py-5">
-          <div className="spinner-border text-success" role="status"><span className="visually-hidden">Loading...</span></div>
-          <p className="mt-2">Loading requests...</p>
+        <div style={styles.loadingWrapper} role="status" aria-live="polite">
+          Loading requests...
         </div>
       )}
 
       {!loading && requests.length === 0 && !error && (
-        <div className="text-center py-5">
-          <h4 className="text-muted">No requests yet</h4>
-          <a href="/food-available" className="btn btn-success mt-3">Browse Available Food</a>
+        <div style={styles.noRequestsWrapper}>
+          <h4>No requests yet</h4>
+          <a
+            href="/food-available"
+            style={{
+              ...styles.noRequestsButton,
+              ...(hoverNoReqBtn ? styles.noRequestsBtnHover : {}),
+            }}
+            onMouseEnter={() => setHoverNoReqBtn(true)}
+            onMouseLeave={() => setHoverNoReqBtn(false)}
+          >
+            Browse Available Food
+          </a>
         </div>
       )}
 
-      {error && (
-        <div className="alert alert-danger">{error}</div>
-      )}
+      {error && <div style={styles.errorBox}>{error}</div>}
 
       {!loading && requests.length > 0 && (
-        <div className="row g-4">
-          {requests.map(req => {
+        <div style={styles.requestsGrid}>
+          {requests.map((req) => {
             const food = req.foodItem || {};
-            const imgSrc = food.imagePath ? `http://localhost:8080${food.imagePath}` : "https://i.imgur.com/8RmJty5.png";
+            const imgSrc = food.imagePath
+              ? `http://localhost:8080${food.imagePath}`
+              : 'https://i.imgur.com/8RmJty5.png';
 
             return (
-              <div key={req.id} className="col-md-6 col-lg-4">
-                <div className="card h-100 shadow-sm">
-                  {/* Image */}
-                  <img
-                    src={imgSrc}
-                    alt={food.foodType || "Food"}
-                    className="card-img-top"
-                    style={{ height: 200, objectFit: "cover" }}
-                    onError={(e) => { e.target.onerror = null; e.target.src = "https://i.imgur.com/8RmJty5.png"; }}
-                  />
+              <div key={req.id} style={styles.card} aria-label={`Request for ${food.foodType || 'Food'}`}>
+                <img
+                  src={imgSrc}
+                  alt={food.foodType || 'Food'}
+                  style={styles.cardImage}
+                  onError={(e) => {
+                    e.target.onerror = null;
+                    e.target.src = 'https://i.imgur.com/8RmJty5.png';
+                  }}
+                />
+                <div style={styles.cardBody}>
+                  <h5 style={styles.cardTitle}>{food.foodType || 'Unknown Food'}</h5>
 
-                  <div className="card-body d-flex flex-column">
-                    <h5 className="card-title">{food.foodType || "Unknown Food"}</h5>
+                  <p style={styles.smallText}>
+                    Requested by: <strong>{req.requesterName || ''}</strong>
+                  </p>
+                  <p style={styles.textLine}>
+                    <strong>Phone:</strong> {req.requesterPhone || ''}
+                  </p>
+                  <p style={styles.textLine}>
+                    <strong>Quantity:</strong>{' '}
+                    {req.requestedQuantity ? `${req.requestedQuantity} persons` : '—'}
+                  </p>
+                  <p style={styles.dateText}>
+                    <strong>Date:</strong> {formatDate(req.createdDate)}
+                  </p>
 
-                    <p className="text-muted small mb-1">
-                      Requested by: <strong>{req.requesterName || ""}</strong>
-                    </p>
-
-                    <p className="mb-1"><strong>Phone:</strong> {req.requesterPhone || ""}</p>
-
-                    <p className="mb-1"><strong>Quantity:</strong> {req.requestedQuantity ? `${req.requestedQuantity} persons` : "—"}</p>
-
-                    <p className="mb-3 text-muted small"><strong>Date:</strong> {formatDate(req.createdDate)}</p>
-
-                    <div className="mt-auto">
-                      <span className={`badge ${badgeClass(req.status)} fs-6 px-3 py-2 text-uppercase`}>
-                        {req.status || "PENDING"}
-                      </span>
-                    </div>
+                  <div style={styles.badgeWrapper}>
+                    <span style={badgeStyle(req.status)}>{req.status || 'PENDING'}</span>
                   </div>
                 </div>
               </div>

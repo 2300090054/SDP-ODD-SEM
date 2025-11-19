@@ -1,23 +1,20 @@
-// src/App.jsx
 import { BrowserRouter as Router, Routes, Route, Link, useNavigate, useLocation } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { Toaster } from 'react-hot-toast';
 
-// ---------------------- USER COMPONENTS ----------------------
+// Import your components...
 import UserHome from "./components/User/UserHome";
 import AboutUs from "./components/User/AboutUs";
-import ContactUs from "./components/User/ContactUS";
+import ContactUs from "./components/User/ContactUs";
 import AvailableFood from "./components/User/AvailableFood";
 import RequestFood from "./components/User/RequestFood";
 import MyRequests from "./components/User/MyRequests";
 
-// ---------------------- AUTH COMPONENTS ----------------------
 import Login from "./components/Common/Login";
 import RegisterDonor from "./components/Common/RegisterDonor";
 import UpdateProfile from "./components/Common/UpdateProfile";
 import ChangePassword from "./components/Common/ChangePassword";
 
-// ---------------------- ADMIN COMPONENTS ----------------------
 import AdminDashboard from "./components/Admin/AdminDashboard";
 import ListedFood from "./components/Admin/ListedFood";
 import ManageStates from "./components/Admin/ManageStates";
@@ -28,16 +25,13 @@ import Reports from "./components/Admin/Reports";
 import AdminSearchListedFood from "./components/Admin/AdminSearchListedFood";
 import AdminEnquiries from "./components/Admin/AdminEnquiries";
 
-// ---------------------- DONOR COMPONENTS ----------------------
 import DonorDashboard from "./components/Donor/DonorDashboard";
 import DonorRequests from "./components/Donor/DonorRequests";
 import ListFoodDetail from "./components/Donor/ListFoodDetail";
 import MyListedFood from "./components/Donor/MyListedFood";
 import DonorProfile from "./components/Donor/DonorProfile";
 
-// ===============================================================
-//                        NAVBAR
-// ===============================================================
+
 const Navbar = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -52,76 +46,168 @@ const Navbar = () => {
     navigate("/");
   };
 
-  // ------------ PUBLIC NAVBAR ------------
-  if (!role) {
-    return (
-      <nav className="navbar navbar-expand-lg navbar-dark bg-success">
-        <div className="container">
-          <Link className="navbar-brand fw-bold" to="/">Food Waste Management</Link>
-          <div className="navbar-nav ms-auto">
-            <Link className="nav-link" to="/">Home</Link>
-            <Link className="nav-link" to="/food-available">Available Food</Link>
-            <Link className="nav-link" to="/about">About</Link>
-            <Link className="nav-link" to="/contact">Contact</Link>
-            <Link className="nav-link" to="/login">Login</Link>
-            <Link className="nav-link" to="/register-donor">Register as Donor</Link>
-            <Link className="nav-link" to="/my-requests">My Requests</Link>
-          </div>
-        </div>
-      </nav>
-    );
-  }
+  const styles = {
+    nav: {
+      padding: '14px 24px',
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
+      fontSize: '1rem',
+      fontWeight: '600',
+    },
+    container: {
+      maxWidth: '1200px',
+      margin: '0 auto',
+      width: '100%',
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+    },
+    brand: {
+      fontWeight: 'bold',
+      fontSize: '1.5rem',
+      color: 'inherit',
+      cursor: 'pointer',
+      textDecoration: 'none',
+    },
+    navLinks: {
+      display: 'flex',
+      gap: '16px',
+      alignItems: 'center',
+    },
+    navLink: {
+      color: 'inherit',
+      textDecoration: 'none',
+      cursor: 'pointer',
+      padding: '6px 10px',
+      borderRadius: '6px',
+      transition: 'background-color 0.3s ease',
+    },
+    navLinkHover: {
+      backgroundColor: 'rgba(255,255,255,0.15)',
+    },
+    btnLogout: {
+      border: '2px solid currentColor',
+      backgroundColor: 'transparent',
+      color: 'inherit',
+      borderRadius: '6px',
+      padding: '6px 14px',
+      cursor: 'pointer',
+      fontWeight: '700',
+      transition: 'background-color 0.3s ease, color 0.3s ease',
+    },
+    btnLogoutHover: {
+      backgroundColor: '#0a3c78',
+      color: 'white',
+    },
+  };
 
-  // ------------ ADMIN NAVBAR ------------
+  // Hover states for links and button
+  const [hoveredLink, setHoveredLink] = useState(null);
+  const [hoverLogout, setHoverLogout] = useState(false);
+
+  // Define color themes based on role
+  const themeColors = {
+    PUBLIC: {
+      backgroundColor: '#34699a',
+      color: 'white',
+    },
+    ADMIN: {
+      backgroundColor: '#bf3f3f',
+      color: 'white',
+    },
+    DONOR: {
+      backgroundColor: '#3f6fbf',
+      color: 'white',
+    },
+  };
+
+  let theme = themeColors.PUBLIC;
+  let brandText = "Food Waste Management";
   if (role === "ADMIN") {
-    return (
-      <nav className="navbar navbar-expand-lg navbar-dark bg-danger">
-        <div className="container">
-          <Link className="navbar-brand fw-bold" to="/admin/dashboard">ADMIN PANEL</Link>
-          <div className="navbar-nav ms-auto">
-            <Link className="nav-link" to="/admin/dashboard">Dashboard</Link>
-            <Link className="nav-link" to="/admin/states">States</Link>
-            <Link className="nav-link" to="/admin/cities">Cities</Link>
-            <Link className="nav-link" to="/admin/reg-donors">Donors</Link>
-            <Link className="nav-link" to="/admin/listed-food">Listed Food</Link>
-            <Link className="nav-link" to="/admin/search-listed-food">Search Listed Food</Link>
-            <Link className="nav-link" to="/admin/food-requests">Food Requests</Link>
-            <Link className="nav-link" to="/admin/enquiries">Enquiries</Link>
-            <Link className="nav-link" to="/admin/reports">Reports</Link>
-            <button className="btn btn-outline-light ms-3" onClick={handleLogout}>Logout</button>
-          </div>
-        </div>
-      </nav>
-    );
+    theme = themeColors.ADMIN;
+    brandText = "ADMIN PANEL";
+  } else if (role === "DONOR") {
+    theme = themeColors.DONOR;
+    brandText = "DONOR PANEL";
   }
 
-  // ------------ DONOR NAVBAR ------------
-  if (role === "DONOR") {
-    return (
-      <nav className="navbar navbar-expand-lg navbar-dark bg-primary">
-        <div className="container">
-          <Link className="navbar-brand fw-bold" to="/donor/dashboard">DONOR PANEL</Link>
-          <div className="navbar-nav ms-auto">
-            <Link className="nav-link" to="/donor/dashboard">Dashboard</Link>
-            <Link className="nav-link" to="/donor/list-food">List Food</Link>
-            <Link className="nav-link" to="/donor/my-listed-food">My Listed Food</Link>
-            <Link className="nav-link" to="/food-available">Available Food</Link>
-            <Link className="nav-link" to="/donor/profile">My Profile</Link>
-            <Link className="nav-link" to="/donor/requests">Requests</Link>
-            <Link className="nav-link" to="/my-requests">My Requests</Link>
-            <button className="btn btn-outline-light ms-3" onClick={handleLogout}>Logout</button>
-          </div>
-        </div>
-      </nav>
-    );
-  }
+  const publicLinks = [
+    { to: '/', label: 'Home' },
+    { to: '/food-available', label: 'Available Food' },
+    { to: '/about', label: 'About' },
+    { to: '/contact', label: 'Contact' },
+    { to: '/login', label: 'Login' },
+    { to: '/register-donor', label: 'Register as Donor' },
+    { to: '/my-requests', label: 'My Requests' },
+  ];
 
-  return null;
+  const adminLinks = [
+    { to: '/admin/dashboard', label: 'Dashboard' },
+    { to: '/admin/states', label: 'States' },
+    { to: '/admin/cities', label: 'Cities' },
+    { to: '/admin/reg-donors', label: 'Donors' },
+    { to: '/admin/listed-food', label: 'Listed Food' },
+    { to: '/admin/search-listed-food', label: 'Search Listed Food' },
+    { to: '/admin/food-requests', label: 'Food Requests' },
+    { to: '/admin/enquiries', label: 'Enquiries' },
+    { to: '/admin/reports', label: 'Reports' },
+  ];
+
+  const donorLinks = [
+    { to: '/donor/dashboard', label: 'Dashboard' },
+    { to: '/donor/list-food', label: 'List Food' },
+    { to: '/donor/my-listed-food', label: 'My Listed Food' },
+    { to: '/food-available', label: 'Available Food' },
+    { to: '/donor/profile', label: 'My Profile' },
+    { to: '/donor/requests', label: 'Requests' },
+    { to: '/my-requests', label: 'My Requests' },
+  ];
+
+  const links = role === "ADMIN" ? adminLinks : role === "DONOR" ? donorLinks : publicLinks;
+
+  return (
+    <nav style={{ ...styles.nav, ...theme }}>
+      <div style={styles.container}>
+        <Link to={role === "ADMIN" ? "/admin/dashboard" : role === "DONOR" ? "/donor/dashboard" : "/"} style={styles.brand}>
+          {brandText}
+        </Link>
+        <div style={styles.navLinks}>
+          {links.map(({ to, label }, index) => (
+            <Link
+              key={to}
+              to={to}
+              style={{
+                ...styles.navLink,
+                ...(hoveredLink === index ? styles.navLinkHover : {}),
+              }}
+              onMouseEnter={() => setHoveredLink(index)}
+              onMouseLeave={() => setHoveredLink(null)}
+            >
+              {label}
+            </Link>
+          ))}
+          {(role === 'ADMIN' || role === 'DONOR') && (
+            <button
+              style={{
+                ...styles.btnLogout,
+                ...(hoverLogout ? styles.btnLogoutHover : {}),
+              }}
+              onClick={handleLogout}
+              onMouseEnter={() => setHoverLogout(true)}
+              onMouseLeave={() => setHoverLogout(false)}
+              aria-label="Logout"
+            >
+              Logout
+            </button>
+          )}
+        </div>
+      </div>
+    </nav>
+  );
 };
 
-// ===============================================================
-//                        MAIN APP
-// ===============================================================
 function App() {
   const navigate = useNavigate();
 
@@ -131,7 +217,12 @@ function App() {
 
     if (role === "ADMIN" && !path.startsWith("/admin")) {
       navigate("/admin/dashboard");
-    } else if (role === "DONOR" && !path.startsWith("/donor") && path !== "/food-available" && path !== "/my-requests") {
+    } else if (
+      role === "DONOR" &&
+      !path.startsWith("/donor") &&
+      path !== "/food-available" &&
+      path !== "/my-requests"
+    ) {
       navigate("/donor/dashboard");
     }
   }, [navigate]);
@@ -178,9 +269,6 @@ function App() {
   );
 }
 
-// ===============================================================
-//                        EXPORT
-// ===============================================================
 export default function AppWrapper() {
   return (
     <Router>

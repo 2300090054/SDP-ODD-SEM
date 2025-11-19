@@ -1,14 +1,4 @@
-// src/components/Admin/AdminEnquiries.jsx
 import React, { useEffect, useState } from "react";
-
-/**
- * AdminEnquiries
- * - Attempts to fetch real enquiries from backend at /api/enquiries (or /admin/enquiries).
- * - If the backend endpoint is not present or returns 404, shows a mock/local enquiries list
- *   so admin can still interact with a simple enquiries UI (mark resolved, reply note).
- *
- * Adjust fetch URL to match your backend if you actually have an enquiries endpoint.
- */
 
 const AdminEnquiries = () => {
   const BACKEND = import.meta.env.VITE_BACKEND_URL || "http://localhost:8080/api";
@@ -22,7 +12,6 @@ const AdminEnquiries = () => {
       setLoading(true);
       setError(null);
       try {
-        // try likely endpoints in order
         const endpoints = [`${BACKEND}/enquiries`, `${BACKEND}/admin/enquiries`];
         let got = null;
         for (const ep of endpoints) {
@@ -32,16 +21,12 @@ const AdminEnquiries = () => {
               const data = await res.json();
               got = data;
               break;
-            } else {
-              // continue trying other candidate endpoints
             }
-          } catch (err) {
+          } catch {
             // ignore and try next
           }
         }
-
         if (!got) {
-          // backend doesn't provide enquiries -> fallback to mock
           setSource("mock");
           setEnquiries([
             { id: 1, name: "Ravi", email: "ravi@example.com", message: "How do I donate?", resolved: false },
@@ -49,7 +34,6 @@ const AdminEnquiries = () => {
           ]);
         } else {
           setSource("backend");
-          // normalize to array
           setEnquiries(Array.isArray(got) ? got : [got]);
         }
       } catch (err) {
@@ -75,55 +59,218 @@ const AdminEnquiries = () => {
     setEnquiries(prev => prev.filter(q => q.id !== id));
   };
 
+  const styles = {
+    container: {
+      maxWidth: "900px",
+      margin: "40px auto",
+      fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
+      color: "#2e2e2e",
+      padding: "0 20px 40px",
+    },
+    header: {
+      fontSize: "2rem",
+      fontWeight: "700",
+      color: "#34699a",
+      marginBottom: "24px",
+      textAlign: "center",
+    },
+    loadingWrapper: {
+      textAlign: "center",
+      padding: "40px 0",
+      fontSize: "1.2rem",
+      color: "#7a9bc9",
+    },
+    infoBox: {
+      backgroundColor: "#d1ecf1",
+      color: "#0c5460",
+      padding: "16px 20px",
+      borderRadius: "12px",
+      fontWeight: "600",
+      marginBottom: "20px",
+      textAlign: "center",
+      fontSize: "1.1rem",
+    },
+    dataSourceText: {
+      fontSize: "0.9rem",
+      color: "#7a9bc9",
+      marginBottom: "8px",
+    },
+    errorBox: {
+      backgroundColor: "#fff3cd",
+      color: "#856404",
+      padding: "12px 18px",
+      borderRadius: "12px",
+      marginBottom: "20px",
+      textAlign: "center",
+      fontWeight: "600",
+      fontSize: "1rem",
+    },
+    listGroup: {
+      display: "flex",
+      flexDirection: "column",
+      gap: "16px",
+    },
+    listItem: (resolved) => ({
+      padding: "16px 20px",
+      borderRadius: "12px",
+      backgroundColor: resolved ? "#d4edda" : "#fff3cd",
+      boxShadow: '0 4px 10px rgba(52, 105, 154, 0.1)',
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '12px',
+    }),
+    listHeader: {
+      display: "flex",
+      justifyContent: "space-between",
+      alignItems: "center",
+      fontWeight: "700",
+      fontSize: "1.1rem",
+      marginBottom: "6px",
+      color: "#2e2e2e",
+    },
+    nameEmailGroup: {
+      display: "flex",
+      flexDirection: "column",
+    },
+    name: {
+      fontWeight: "700",
+      color: '#34699a',
+    },
+    email: {
+      fontSize: "0.9rem",
+      color: "#6c757d",
+    },
+    message: {
+      fontSize: "1rem",
+      color: "#2e2e2e",
+      whiteSpace: "pre-wrap",
+    },
+    badge: (resolved) => ({
+      backgroundColor: resolved ? "#198754" : "#ffc107",
+      color: resolved ? "white" : "#212529",
+      padding: "6px 14px",
+      borderRadius: "20px",
+      fontWeight: "700",
+      fontSize: "0.85rem",
+      textAlign: "center",
+      userSelect: "none",
+      minWidth: "70px",
+    }),
+    buttonGroup: {
+      display: "flex",
+      gap: "12px",
+      marginTop: "10px",
+      flexWrap: "wrap",
+    },
+    button: {
+      padding: "8px 16px",
+      fontSize: "0.9rem",
+      fontWeight: "600",
+      borderRadius: "10px",
+      cursor: "pointer",
+      border: "2px solid transparent",
+      transition: "background-color 0.3s ease, color 0.3s ease",
+      userSelect: "none",
+    },
+    btnPrimary: {
+      backgroundColor: "transparent",
+      borderColor: "#34699a",
+      color: "#34699a",
+    },
+    btnPrimaryHover: {
+      backgroundColor: "#34699a",
+      color: "white",
+    },
+    btnDanger: {
+      backgroundColor: "transparent",
+      borderColor: "#dc3545",
+      color: "#dc3545",
+    },
+    btnDangerHover: {
+      backgroundColor: "#dc3545",
+      color: "white",
+    },
+    btnSecondary: {
+      backgroundColor: "transparent",
+      borderColor: "#6c757d",
+      color: "#6c757d",
+      textDecoration: "none",
+      display: "inline-flex",
+      alignItems: "center",
+      justifyContent: "center",
+    }
+  };
+
+  const [hoverBtn, setHoverBtn] = useState(null);
+  const [hoverDel, setHoverDel] = useState(null);
+  const [hoverReply, setHoverReply] = useState(null);
+
   return (
-    <div className="container my-5">
-      <h2 className="text-primary mb-3">Admin Enquiries</h2>
+    <div style={styles.container}>
+      <h2 style={styles.header}>Admin Enquiries</h2>
 
       {loading && (
-        <div className="text-center py-4">
-          <div className="spinner-border text-primary" role="status"></div>
-        </div>
+        <div style={styles.loadingWrapper}>Loading enquiries...</div>
       )}
 
       {!loading && (
         <>
-          <div className="mb-3">
-            <small className="text-muted">Data source: <strong>{source}</strong></small>
-            {error && <div className="alert alert-warning mt-2">{error}</div>}
+          <div style={styles.dataSourceText}>
+            Data source: <strong>{source}</strong>
           </div>
+          {error && <div style={styles.errorBox}>{error}</div>}
 
           {enquiries.length === 0 ? (
-            <div className="alert alert-info">No enquiries found.</div>
+            <div style={styles.infoBox}>No enquiries found.</div>
           ) : (
-            <div className="list-group">
+            <div style={styles.listGroup}>
               {enquiries.map(q => (
-                <div key={q.id} className={`list-group-item d-flex gap-3 align-items-start ${q.resolved ? "list-group-item-light" : ""}`}>
-                  <div className="flex-grow-1">
-                    <div className="d-flex justify-content-between align-items-start">
-                      <div>
-                        <h6 className="mb-1">{q.name || q.requesterName || "Anonymous"}</h6>
-                        <small className="text-muted">{q.email || q.requesterEmail || "—"}</small>
-                      </div>
-                      <div>
-                        <span className={`badge ${q.resolved ? "bg-success" : "bg-warning"}`}>
-                          {q.resolved ? "Resolved" : "Open"}
-                        </span>
-                      </div>
+                <div 
+                  key={q.id} 
+                  style={styles.listItem(q.resolved)}
+                  aria-live="polite"
+                >
+                  <div style={styles.listHeader}>
+                    <div style={styles.nameEmailGroup}>
+                      <h6 style={styles.name}>{q.name || q.requesterName || "Anonymous"}</h6>
+                      <small style={styles.email}>{q.email || q.requesterEmail || "—"}</small>
                     </div>
 
-                    <p className="mt-2 mb-1">{q.message || q.msg || q.requesterAddress || "No message"}</p>
+                    <span style={styles.badge(q.resolved)}>
+                      {q.resolved ? "Resolved" : "Open"}
+                    </span>
+                  </div>
 
-                    <div className="mt-2 d-flex gap-2">
-                      <button className="btn btn-sm btn-outline-primary" onClick={() => toggleResolved(q.id)}>
-                        {q.resolved ? "Re-open" : "Mark Resolved"}
-                      </button>
-                      <button className="btn btn-sm btn-outline-danger" onClick={() => deleteEnquiry(q.id)}>
-                        Delete
-                      </button>
-                      <a className="btn btn-sm btn-outline-secondary" href={`mailto:${q.email || ""}`}>
-                        Reply
-                      </a>
-                    </div>
+                  <p style={styles.message}>{q.message || q.msg || q.requesterAddress || "No message"}</p>
+
+                  <div style={styles.buttonGroup}>
+                    <button
+                      style={hoverBtn === q.id ? {...styles.button, ...styles.btnPrimaryHover } : {...styles.button, ...styles.btnPrimary }}
+                      onClick={() => toggleResolved(q.id)}
+                      onMouseEnter={() => setHoverBtn(q.id)}
+                      onMouseLeave={() => setHoverBtn(null)}
+                      aria-label={q.resolved ? `Re-open enquiry by ${q.name}` : `Mark enquiry by ${q.name} as resolved`}
+                    >
+                      {q.resolved ? "Re-open" : "Mark Resolved"}
+                    </button>
+                    <button
+                      style={hoverDel === q.id ? {...styles.button, ...styles.btnDangerHover } : {...styles.button, ...styles.btnDanger }}
+                      onClick={() => deleteEnquiry(q.id)}
+                      onMouseEnter={() => setHoverDel(q.id)}
+                      onMouseLeave={() => setHoverDel(null)}
+                      aria-label={`Delete enquiry by ${q.name}`}
+                    >
+                      Delete
+                    </button>
+                    <a
+                      href={`mailto:${q.email || ""}`}
+                      style={styles.btnSecondary}
+                      onMouseEnter={() => setHoverReply(q.id)}
+                      onMouseLeave={() => setHoverReply(null)}
+                      aria-label={`Reply to enquiry by ${q.name}`}
+                    >
+                      Reply
+                    </a>
                   </div>
                 </div>
               ))}
