@@ -25,33 +25,15 @@ import ManageCities from "./components/Admin/ManageCities";
 import RegFoodDonors from "./components/Admin/RegFoodDonors";
 import FoodRequests from "./components/Admin/FoodRequests";
 import Reports from "./components/Admin/Reports";
+import AdminSearchListedFood from "./components/Admin/AdminSearchListedFood";
+import AdminEnquiries from "./components/Admin/AdminEnquiries";
 
 // ---------------------- DONOR COMPONENTS ----------------------
 import DonorDashboard from "./components/Donor/DonorDashboard";
-import DonorRequests from "./components/Donor/DonorRequests"; // you have this component
+import DonorRequests from "./components/Donor/DonorRequests";
 import ListFoodDetail from "./components/Donor/ListFoodDetail";
 import MyListedFood from "./components/Donor/MyListedFood";
 import DonorProfile from "./components/Donor/DonorProfile";
-
-// ---------------------- PLACEHOLDER COMPONENTS (safe fallbacks) ----------------------
-// These are lightweight placeholders so routes exist even if you haven't implemented files yet.
-// Replace these with actual components when ready.
-const AdminSearchListedFood = () => (
-  <div className="container my-5">
-    <h2 className="text-primary">Search Listed Food (Admin)</h2>
-    <p className="text-muted">Placeholder page — replace <code>AdminSearchListedFood</code> with your real component.</p>
-    <div className="alert alert-info">
-      You can navigate to <Link to="/admin/listed-food">Listed Food</Link> or use the admin dashboard.
-    </div>
-  </div>
-);
-
-const AdminEnquiries = () => (
-  <div className="container my-5">
-    <h2 className="text-primary">Admin Enquiries</h2>
-    <p className="text-muted">Placeholder page — replace <code>AdminEnquiries</code> with your real component that lists enquiries/messages.</p>
-  </div>
-);
 
 // ===============================================================
 //                        NAVBAR
@@ -191,8 +173,6 @@ function App() {
         {/* COMMON ROUTES */}
         <Route path="/update-profile/:id" element={<UpdateProfile />} />
         <Route path="/change-password" element={<ChangePassword />} />
-
-        {/* fallback: you can add a NotFound route here if you want */}
       </Routes>
     </>
   );
