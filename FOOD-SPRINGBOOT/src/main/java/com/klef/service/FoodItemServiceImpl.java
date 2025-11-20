@@ -15,7 +15,6 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Service
 public class FoodItemServiceImpl implements FoodItemService {
@@ -23,7 +22,8 @@ public class FoodItemServiceImpl implements FoodItemService {
     @Autowired
     private FoodItemRepository foodItemRepository;
 
-    private static final String UPLOAD_DIR = "D:/uploads/"; // adjust to your env
+    // Adjust to your environment
+    private static final String UPLOAD_DIR = "D:/uploads/";
 
     @Override
     public List<FoodItemEntity> getAllFoodItems() {
@@ -44,6 +44,7 @@ public class FoodItemServiceImpl implements FoodItemService {
 
     @Override
     public FoodItemEntity addFoodItem(FoodItemEntity foodItem, MultipartFile file) {
+        // save uploaded file if present
         if (file != null && !file.isEmpty()) {
             try {
                 Files.createDirectories(Paths.get(UPLOAD_DIR));
@@ -55,12 +56,17 @@ public class FoodItemServiceImpl implements FoodItemService {
                 e.printStackTrace();
             }
         }
+
+        // ensure availableQuantity defaults to quantity
         if (foodItem.getAvailableQuantity() == null) {
             foodItem.setAvailableQuantity(foodItem.getQuantity());
         }
+
+        // ensure donatedDate is set
         if (foodItem.getDonatedDate() == null) {
             foodItem.setDonatedDate(new Date());
         }
+
         return foodItemRepository.save(foodItem);
     }
 
@@ -73,17 +79,25 @@ public class FoodItemServiceImpl implements FoodItemService {
         existing.setDescription(foodItem.getDescription());
         existing.setQuantity(foodItem.getQuantity());
         existing.setExpiryDate(foodItem.getExpiryDate());
-        // keep availableQuantity if provided, else keep existing
+
+        // update available if provided
         if (foodItem.getAvailableQuantity() != null) {
             existing.setAvailableQuantity(foodItem.getAvailableQuantity());
         }
 
-        if (foodItem.getDonor() != null) {
+        // update donor (only id to avoid loading full user)
+        if (foodItem.getDonor() != null && foodItem.getDonor().getId() != null) {
             UserEntity donor = new UserEntity();
             donor.setId(foodItem.getDonor().getId());
             existing.setDonor(donor);
         }
 
+        // update donatedDate if provided
+        if (foodItem.getDonatedDate() != null) {
+            existing.setDonatedDate(foodItem.getDonatedDate());
+        }
+
+        // update file if provided
         if (file != null && !file.isEmpty()) {
             try {
                 Files.createDirectories(Paths.get(UPLOAD_DIR));
@@ -99,18 +113,38 @@ public class FoodItemServiceImpl implements FoodItemService {
         return foodItemRepository.save(existing);
     }
 
+    /**
+     * This method saves the given FoodItemEntity as-is.
+     * It satisfies the interface method updateFoodItem(FoodItemEntity).
+     * Use it when you already have a complete entity object that should be saved.
+     */
     @Override
     public FoodItemEntity updateFoodItem(FoodItemEntity foodItem) {
+        if (foodItem == null) return null;
+
+        // Ensure donatedDate exists
+        if (foodItem.getDonatedDate() == null) {
+            foodItem.setDonatedDate(new Date());
+        }
+
+        if (foodItem.getAvailableQuantity() == null) {
+            foodItem.setAvailableQuantity(foodItem.getQuantity());
+        }
+
         return foodItemRepository.save(foodItem);
     }
 
+    /**
+     * Update status placeholder — your FoodItemEntity currently doesn't have a status field,
+     * but the interface requires this method. We'll implement it to be a no-op save
+     * so compilation succeeds. If you later add a 'status' column to FoodItemEntity,
+     * set it here.
+     */
     @Override
     public void updateFoodItemStatus(Long id, String status) {
-        // FoodItemEntity currently has no 'status' field in your model.
-        // We'll keep this method available for future schema changes.
         FoodItemEntity existing = getFoodItemById(id);
         if (existing != null) {
-            // if you later add a status field to FoodItemEntity, set it here:
+            // if FoodItemEntity later has a setStatus method, use it:
             // existing.setStatus(status);
             foodItemRepository.save(existing);
         }
@@ -118,11 +152,9 @@ public class FoodItemServiceImpl implements FoodItemService {
 
     @Override
     public List<FoodItemEntity> getFoodItemsByStatus(String status) {
-        // If FoodItemEntity has a status property & repository supports it, use that.
-        // Otherwise return all items (safe fallback).
+        // If repository supports findByStatus, prefer it — otherwise return all as fallback
         try {
-            // try to call repository method if exists (compile-time safe because repository doesn't declare findByStatus)
-            // but since repository doesn't declare findByStatus, fallback:
+            // compile-time repository does not declare findByStatus, so fallback:
             return foodItemRepository.findAll();
         } catch (Throwable t) {
             return foodItemRepository.findAll();

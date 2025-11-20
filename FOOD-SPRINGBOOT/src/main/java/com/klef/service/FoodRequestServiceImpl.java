@@ -63,6 +63,7 @@ public class FoodRequestServiceImpl implements FoodRequestService {
         return foodRequestRepository.findByRequesterPhone(phone);
     }
 
+    // <- NEW: support admin /search-food-request
     @Override
     public FoodRequestEntity searchByRequestNumber(Long id) {
         return getRequestById(id);

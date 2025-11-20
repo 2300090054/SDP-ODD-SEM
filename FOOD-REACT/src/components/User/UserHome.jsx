@@ -229,10 +229,17 @@ export default function UserHome() {
 
   // Sample cities list
   const cities = [
-    'New York', 'San Francisco', 'Chicago', 'Dallas', 'Atlanta',
-    'Boston', 'Seattle', 'Los Angeles', 'Austin', 'Denver',
-    'Houston', 'Miami', 'Philadelphia', 'Portland', 'San Diego',
-  ];
+  // Telangana
+  'Hyderabad', 'Warangal', 'Nizamabad', 'Khammam', 'Karimnagar',
+  'Nalgonda', 'Ramagundam', 'Adilabad', 'Mahbubnagar', 'Siddipet',
+  'Suryapet', 'Miryalaguda', 'Jagtial', 'Mancherial', 'Zaheerabad',
+
+  // Andhra Pradesh
+  'Vijayawada', 'Visakhapatnam', 'Guntur', 'Nellore', 'Kakinada',
+  'Tirupati', 'Rajahmundry', 'Kadapa', 'Kurnool', 'Anantapur',
+  'Chittoor', 'Ongole', 'Eluru', 'Vizianagaram', 'Srikakulam',
+];
+
 
   return (
     <div style={styles.container}>
