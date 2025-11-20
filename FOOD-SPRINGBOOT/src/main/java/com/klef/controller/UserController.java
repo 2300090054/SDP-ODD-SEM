@@ -1,12 +1,22 @@
 package com.klef.controller;
 
-import com.klef.entity.UserEntity;
-import com.klef.service.UserService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
 import java.util.Map;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.klef.entity.UserEntity;
+import com.klef.service.UserService;
 
 @RestController
 @RequestMapping("/api/users")
@@ -44,9 +54,14 @@ public class UserController {
         return userService.login(creds.get("email"), creds.get("password"));
     }
 
-    @PostMapping("/register-donor")
-    public UserEntity registerDonor(@RequestBody UserEntity donor) {
-        return userService.registerDonor(donor);
+    @PostMapping("/register-donor") // POST http://localhost:8080/api/users/register-donor
+    public ResponseEntity<?> registerDonor(@RequestBody UserEntity donor) {
+        try {
+            UserEntity savedUser = userService.registerDonor(donor);
+            return ResponseEntity.ok(savedUser);
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+        }
     }
 
     @PutMapping("/update-password")

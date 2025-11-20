@@ -71,7 +71,7 @@ spec:
     spec:
       containers:
         - name: backend
-          image: harivenkatasaiduluk/k8-backend:latest  # <-- change this
+          image: harivenkatasaiduluk/docker-backend-food:latest  # <-- change this
           ports:
             - containerPort: 8080
 ---
@@ -110,7 +110,7 @@ spec:
     spec:
       containers:
         - name: frontend
-          image: harivenkatasaiduluk/k8-frontend:latest  # <-- change this
+          image: harivenkatasaiduluk/docker-frontend-food:latest  # <-- change this
           ports:
             - containerPort: 80
 ---
