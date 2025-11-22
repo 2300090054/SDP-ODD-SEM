@@ -15,7 +15,7 @@ public class CorsConfig {
             public void addCorsMappings(CorsRegistry registry) {
                 registry.addMapping("/api/**")
                         // ✅ Use allowedOriginPatterns instead of allowedOrigins("*")
-                        .allowedOriginPatterns("http://localhost:5173") // Vite default port
+                        .allowedOriginPatterns("*") // Vite default port
                         .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
                         .allowedHeaders("*")
                         .allowCredentials(true);
