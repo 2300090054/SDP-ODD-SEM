@@ -116,7 +116,7 @@ const AvailableFood = () => {
           {foods.map((food, index) => (
             <div key={food.id} style={styles.card}>
               <img
-                src={`http://localhost:8080${food.imagePath}`}
+                src={`http://localhost:30025${food.imagePath}`}
 
                 alt={food.foodType}
                 style={styles.cardImage}
