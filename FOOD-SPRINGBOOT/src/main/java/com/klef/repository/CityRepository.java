@@ -1,6 +1,8 @@
 package com.klef.repository;
 
-import com.klef.entity.CityEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
+import com.klef.entity.CityEntity;
 
-public interface CityRepository extends JpaRepository<CityEntity, Long> {}
+public interface CityRepository extends JpaRepository<CityEntity, Long> {
+    CityEntity findByName(String name);
+}

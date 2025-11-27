@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 
 @Entity
 public class UserEntity {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -16,9 +17,9 @@ public class UserEntity {
 
     @ManyToOne
     private CityEntity city;
+
     private String role; // ADMIN or DONOR
 
-    // Getters and Setters
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 

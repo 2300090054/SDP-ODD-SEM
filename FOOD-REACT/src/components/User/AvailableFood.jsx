@@ -6,7 +6,7 @@ const AvailableFood = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    fetch(`${import.meta.env.VITE_BACKEND_URL}/api/food-items`)
+    fetch(`${import.meta.env.VITE_BACKEND_URL}/food-items`)
       .then(res => res.json())
       .then(data => setFoods(data.filter(f => (f.availableQuantity || f.quantity) > 0)));
   }, []);
@@ -116,7 +116,8 @@ const AvailableFood = () => {
           {foods.map((food, index) => (
             <div key={food.id} style={styles.card}>
               <img
-                src={`${import.meta.env.VITE_BACKEND_URL}${food.imagePath}`}
+                src={`http://localhost:8080${food.imagePath}`}
+
                 alt={food.foodType}
                 style={styles.cardImage}
                 onError={(e) => { e.target.onerror = null; e.target.src = 'https://i.imgur.com/8RmJty5.png'; }}
